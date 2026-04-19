@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HYROX Race Hub</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0c0c0e;--sf:#161619;--s2:#1e1e22;--s3:#28282e;--bd:#333338;--tx:#f0f0f2;--mt:#9898a4;--neon:#c8ff00;--ng:rgba(200,255,0,.12);--or:#ff6b35;--cy:#00d4ff;--rs:#ff4d6a;--vi:#b44dff;--f:'Outfit',sans-serif;--m:'JetBrains Mono',monospace;--run:#1a2a1a;--run-bd:#2a4a2a}
+*{margin:0;padding:0;box-sizing:border-box}body{background:var(--bg);color:var(--tx);font-family:var(--f);min-height:100vh;line-height:1.6}
+.hero{padding:48px 40px 32px;max-width:1300px;margin:0 auto;position:relative}
+.hero::after{content:'';position:absolute;bottom:0;left:40px;right:40px;height:1px;background:linear-gradient(90deg,transparent,var(--neon),var(--bd),transparent)}
+.hb{font-family:var(--m);font-size:11px;letter-spacing:4px;text-transform:uppercase;color:var(--neon);margin-bottom:10px;display:flex;align-items:center;gap:8px}
+.hb::before{content:'';width:8px;height:8px;background:var(--neon);border-radius:50%;box-shadow:0 0 8px var(--neon)}
+h1{font-size:clamp(32px,5vw,52px);font-weight:900;letter-spacing:-1.5px;line-height:1.1;margin-bottom:10px}h1 span{color:var(--neon)}
+.nav{position:sticky;top:0;z-index:100;background:rgba(12,12,14,.9);backdrop-filter:blur(16px);border-bottom:1px solid var(--bd);padding:0 40px}
+.ni{max-width:1300px;margin:0 auto;display:flex;overflow-x:auto;scrollbar-width:none}.ni::-webkit-scrollbar{display:none}
+.nb{background:none;border:none;color:var(--mt);font-family:var(--f);font-size:13px;font-weight:600;padding:14px 18px;cursor:pointer;white-space:nowrap;border-bottom:2px solid transparent;transition:all .2s}.nb:hover{color:var(--tx)}.nb.active{color:var(--neon);border-bottom-color:var(--neon)}
+.mn{max-width:1300px;margin:0 auto;padding:32px 40px 80px}.tab{display:none}.tab.active{display:block}
+
+/* Race flow — visual distinction */
+.race-pair{display:grid;grid-template-columns:80px 1fr;gap:0;margin-bottom:2px;position:relative}
+.race-pair::before{content:'';position:absolute;left:39px;top:0;bottom:0;width:2px;background:var(--bd)}
+.run-cell{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:12px 0;position:relative;z-index:1}
+.run-dot{width:32px;height:32px;border-radius:50%;background:var(--neon);display:flex;align-items:center;justify-content:center;font-family:var(--m);font-size:11px;font-weight:700;color:var(--bg);box-shadow:0 0 12px var(--ng)}
+.run-label{font-family:var(--m);font-size:9px;color:var(--neon);margin-top:4px;text-align:center;line-height:1.2}
+.stn-cell{padding:8px 0 8px 20px}
+.stn-card{background:var(--sf);border:1px solid var(--bd);border-radius:14px;padding:20px 24px;position:relative;overflow:hidden;transition:all .2s}
+.stn-card:hover{border-color:var(--neon);box-shadow:0 4px 24px rgba(200,255,0,.06);transform:translateY(-1px)}
+.stn-card::before{content:'';position:absolute;top:0;left:0;bottom:0;width:4px;background:var(--neon);border-radius:4px 0 0 4px}
+.stn-head{display:flex;align-items:center;gap:12px;margin-bottom:8px}
+.stn-icon{font-size:32px;width:48px;height:48px;background:var(--s2);border-radius:10px;display:flex;align-items:center;justify-content:center}
+.stn-title{font-size:16px;font-weight:700}
+.stn-spec{font-family:var(--m);font-size:11px;color:var(--neon);margin-top:2px}
+.stn-desc{font-size:12.5px;color:var(--mt);line-height:1.6;margin-bottom:10px}
+.stn-muscles span{display:inline-block;padding:3px 10px;border-radius:20px;background:var(--s3);color:var(--mt);margin:2px 4px 2px 0;font-size:10px;font-weight:500}
+.finish-line{margin-left:80px;background:linear-gradient(135deg,var(--neon),#9aef00);color:var(--bg);border-radius:12px;padding:24px;text-align:center;font-weight:800;font-size:20px;letter-spacing:1px;position:relative;overflow:hidden}
+.finish-line::after{content:'';position:absolute;top:0;left:0;right:0;bottom:0;background:repeating-linear-gradient(90deg,transparent,transparent 20px,rgba(0,0,0,.05) 20px,rgba(0,0,0,.05) 40px)}
+
+/* Run connector between stations */
+.run-connector{margin-left:80px;padding:0 0 0 20px;margin-bottom:2px}
+.run-bar{background:var(--run);border:1px solid var(--run-bd);border-radius:8px;padding:8px 16px;display:flex;align-items:center;gap:10px;font-family:var(--m);font-size:12px;color:var(--neon)}
+.run-bar .run-num{background:var(--neon);color:var(--bg);width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;flex-shrink:0}
+
+/* Weight table */
+table.wt{width:100%;border-collapse:collapse;font-size:12px;min-width:720px}
+table.wt th{font-family:var(--m);font-size:9px;letter-spacing:1.5px;text-transform:uppercase;color:var(--mt);text-align:center;padding:10px 6px;border-bottom:2px solid var(--bd);background:var(--sf)}
+table.wt th:first-child,table.wt th:nth-child(2){text-align:left}
+table.wt td{padding:10px 6px;border-bottom:1px solid var(--bd);text-align:center;vertical-align:middle;font-size:11.5px}
+table.wt td:first-child,table.wt td:nth-child(2){text-align:left}
+table.wt tr:hover td{background:var(--s2)}
+.hl{color:var(--neon);font-family:var(--m);font-weight:600}
+
+/* Sim tracker — color coded */
+.sim-section-label{font-family:var(--m);font-size:10px;letter-spacing:2px;text-transform:uppercase;margin-bottom:8px;padding:6px 12px;border-radius:6px;display:inline-block}
+.sim-run-label{background:var(--run);color:var(--neon);border:1px solid var(--run-bd)}
+.sim-stn-label{background:rgba(255,107,53,.1);color:var(--or);border:1px solid rgba(255,107,53,.2)}
+.sim-rz-label{background:rgba(180,77,255,.1);color:var(--vi);border:1px solid rgba(180,77,255,.2)}
+.sim-pair{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:4px}
+.sib{background:var(--sf);border:1px solid var(--bd);border-radius:10px;padding:12px;transition:border-color .2s}
+.sib:focus-within{border-color:var(--neon)}
+.sib-run{border-left:3px solid var(--neon)}
+.sib-stn{border-left:3px solid var(--or)}
+.sib-rz{border-left:3px solid var(--vi)}
+.sil{font-size:10px;font-family:var(--m);letter-spacing:1px;text-transform:uppercase;color:var(--mt);margin-bottom:5px}
+.sir{display:flex;gap:5px;align-items:center}
+.si{background:var(--s2);border:1px solid var(--bd);border-radius:6px;padding:6px;color:var(--tx);font-family:var(--m);font-size:13px;width:48px;text-align:center}
+.si:focus{outline:none;border-color:var(--neon)}
+
+.btn{background:var(--neon);color:var(--bg);font-family:var(--f);font-weight:700;font-size:14px;padding:12px 32px;border:none;border-radius:8px;cursor:pointer;transition:all .2s}
+.btn:hover{box-shadow:0 0 24px var(--ng);transform:translateY(-1px)}
+
+/* Benchmark bars with prominent marker */
+.bb{height:40px;border-radius:8px;display:flex;overflow:visible;margin:8px 0;position:relative}
+.bs{display:flex;align-items:center;justify-content:center;font-family:var(--m);font-size:9px;font-weight:600;border-radius:0}
+.bs:first-child{border-radius:8px 0 0 8px}.bs:last-child{border-radius:0 8px 8px 0}
+.bm-wrap{position:absolute;bottom:-80px;transition:left .5s;z-index:3}
+.bm-arrow{width:0;height:0;border-left:8px solid transparent;border-right:8px solid transparent;border-bottom:10px solid white;margin:0 auto}
+.bm-line{width:2px;height:20px;background:white;margin:0 auto}
+.bm-label{background:white;color:var(--bg);font-family:var(--m);font-size:11px;font-weight:700;padding:4px 10px;border-radius:6px;white-space:nowrap;text-align:center;margin-top:4px;box-shadow:0 2px 8px rgba(0,0,0,.5)}
+
+/* Rules */
+.rl{background:var(--sf);border:1px solid var(--bd);border-radius:12px;padding:24px;margin-bottom:14px;transition:border-color .2s}
+.rl:hover{border-color:var(--s3)}
+.rt{font-size:16px;font-weight:700;margin-bottom:8px;color:var(--neon)}
+.rx{font-size:13px;color:var(--mt);line-height:1.7}
+
+/* Links */
+.lc{background:var(--sf);border:1px solid var(--bd);border-radius:10px;padding:20px;transition:all .2s;text-decoration:none;color:var(--tx);display:block}
+.lc:hover{border-color:var(--neon);transform:translateY(-2px);box-shadow:0 4px 16px rgba(0,0,0,.3)}
+
+.ft{max-width:1300px;margin:0 auto;padding:32px 40px;border-top:1px solid var(--bd);font-size:12px;color:var(--mt)}.ft a{color:var(--neon);text-decoration:none}
+@media(max-width:768px){.hero,.mn,.ft,.nav{padding-left:20px;padding-right:20px}.sim-pair,.race-pair{grid-template-columns:1fr}.run-cell{display:none}.stn-cell{padding-left:0}.run-connector{margin-left:0;padding-left:0}.finish-line{margin-left:0}h1{font-size:28px}}
+</style>
+</head>
+<body>
+<div class="hero"><div class="hb">HYROX Race Hub</div><h1>Know The Race.<br>Track Your <span>Progress</span>.</h1><p style="font-size:15px;color:var(--mt);max-width:600px">Interactive guide to HYROX — the global fitness race. All 8 stations, weights by division, rules, simulation tracker, benchmarks, and official resources.</p></div>
+<nav class="nav"><div class="ni"><button class="nb active" data-tab="race">The Race</button><button class="nb" data-tab="weights">Weights & Standards</button><button class="nb" data-tab="rules">Rules & Race Day</button><button class="nb" data-tab="tracker">Sim Tracker</button><button class="nb" data-tab="benchmarks">Time Benchmarks</button><button class="nb" data-tab="links">Find a Race</button></div></nav>
+<main class="mn">
+<div class="tab active" id="tab-race"><h2 style="font-size:22px;font-weight:800;margin-bottom:6px">What Is HYROX?</h2><p style="font-size:14px;color:var(--mt);margin-bottom:24px;max-width:620px">HYROX is a global indoor fitness race. 8 × 1km (0.62 mi) runs, each followed by a functional workout station. Same format worldwide. Your time is your score.</p>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin-bottom:32px"><div style="background:var(--sf);border:1px solid var(--bd);border-radius:10px;padding:16px;text-align:center"><div style="font-family:var(--m);font-size:28px;font-weight:700;color:var(--neon)">8 km</div><div style="font-size:12px;color:var(--mt)">5.0 mi Total Running</div></div><div style="background:var(--sf);border:1px solid var(--bd);border-radius:10px;padding:16px;text-align:center"><div style="font-family:var(--m);font-size:28px;font-weight:700;color:var(--or)">8</div><div style="font-size:12px;color:var(--mt)">Workout Stations</div></div><div style="background:var(--sf);border:1px solid var(--bd);border-radius:10px;padding:16px;text-align:center"><div style="font-family:var(--m);font-size:28px;font-weight:700;color:var(--cy)">1</div><div style="font-size:12px;color:var(--mt)">Format Worldwide</div></div><div style="background:var(--sf);border:1px solid var(--bd);border-radius:10px;padding:16px;text-align:center"><div style="font-family:var(--m);font-size:28px;font-weight:700;color:var(--vi)">~90 min</div><div style="font-size:12px;color:var(--mt)">Avg Finish Time</div></div></div>
+<h3 style="font-size:16px;font-weight:700;margin-bottom:20px">Race Flow: Run → Station → Repeat ×8</h3><div id="rf"></div></div>
+
+<div class="tab" id="tab-weights"><h2 style="font-size:22px;font-weight:800;margin-bottom:6px">Weights & Standards — All Divisions</h2><p style="font-size:14px;color:var(--mt);margin-bottom:24px;max-width:620px">All four solo divisions side by side. Metric and standard shown. Sled weights include the sled.</p><div style="overflow-x:auto;background:var(--sf);border-radius:12px;border:1px solid var(--bd)"><table class="wt" id="wtbl"></table></div><p style="font-size:11px;color:var(--mt);margin-top:12px">Source: <a href="https://hyrox.com/the-fitness-race/" target="_blank" style="color:var(--neon)">hyrox.com/the-fitness-race</a></p></div>
+
+<div class="tab" id="tab-rules"><h2 style="font-size:22px;font-weight:800;margin-bottom:6px">Rules & Race Day</h2><p style="font-size:14px;color:var(--mt);margin-bottom:24px">Course layout, RoxZone, timing, movement standards, and what to bring.</p><div id="rls"></div></div>
+
+<div class="tab" id="tab-tracker"><h2 style="font-size:22px;font-weight:800;margin-bottom:6px">Simulation Tracker</h2><p style="font-size:14px;color:var(--mt);margin-bottom:24px;max-width:620px">Log each run and station individually. Runs are green, stations are orange. RoxZone avg is multiplied ×8 automatically.</p><div id="sf"></div><div style="text-align:center;margin-top:16px"><button class="btn" onclick="doSim()">Calculate Total Time</button></div><div id="sres" style="margin-top:20px;display:none;background:var(--sf);border:2px solid var(--neon);border-radius:14px;padding:28px;text-align:center"></div></div>
+
+<div class="tab" id="tab-benchmarks"><h2 style="font-size:22px;font-weight:800;margin-bottom:6px">Time Benchmarks</h2><p style="font-size:14px;color:var(--mt);margin-bottom:24px">Enter your time and division. The white marker drops onto your division bar showing exactly where you land.</p><div style="display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap;margin-bottom:24px"><div><label style="font-size:11px;color:var(--mt);display:block;margin-bottom:3px">Division</label><select class="si" id="bd" style="width:150px;font-family:var(--f);font-size:12px"><option value="om">Open Men</option><option value="ow">Open Women</option><option value="pm">Pro Men</option><option value="pw">Pro Women</option></select></div><div><label style="font-size:11px;color:var(--mt);display:block;margin-bottom:3px">Hrs</label><input type="number" class="si" id="bh" min="0" max="3" value="1"></div><div><label style="font-size:11px;color:var(--mt);display:block;margin-bottom:3px">Min</label><input type="number" class="si" id="bmn" min="0" max="59" value="30"></div><div><label style="font-size:11px;color:var(--mt);display:block;margin-bottom:3px">Sec</label><input type="number" class="si" id="bsc" min="0" max="59" value="0"></div><button class="btn" onclick="doBench()">Check My Time</button></div><div id="bbars"></div><div id="bres" style="display:none;background:var(--sf);border:1px solid var(--bd);border-radius:12px;padding:24px;margin-top:16px;text-align:center"></div></div>
+
+<div class="tab" id="tab-links"><h2 style="font-size:22px;font-weight:800;margin-bottom:6px">Official Resources & Find a Race</h2><p style="font-size:14px;color:var(--mt);margin-bottom:24px">Everything from hyrox.com.</p><div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px"><a href="https://hyrox.com" target="_blank" class="lc"><b>HYROX Official Website</b><div style="font-size:12px;color:var(--mt);margin-top:4px">The official home of HYROX.</div><span style="font-family:var(--m);font-size:10px;color:var(--neon);margin-top:8px;display:block">hyrox.com</span></a><a href="https://hyrox.com/find-your-race/" target="_blank" class="lc"><b>Find Your Race</b><div style="font-size:12px;color:var(--mt);margin-top:4px">Search events by city and register.</div><span style="font-family:var(--m);font-size:10px;color:var(--neon);margin-top:8px;display:block">hyrox.com/find-your-race</span></a><a href="https://hyrox.com/the-fitness-race/" target="_blank" class="lc"><b>Race Format & Stations</b><div style="font-size:12px;color:var(--mt);margin-top:4px">Official station descriptions.</div><span style="font-family:var(--m);font-size:10px;color:var(--neon);margin-top:8px;display:block">hyrox.com/the-fitness-race</span></a><a href="https://hyrox.com/results/" target="_blank" class="lc"><b>Results & Rankings</b><div style="font-size:12px;color:var(--mt);margin-top:4px">Past results and global leaderboards.</div><span style="font-family:var(--m);font-size:10px;color:var(--neon);margin-top:8px;display:block">hyrox.com/results</span></a><a href="https://hyrox.com/divisions/" target="_blank" class="lc"><b>Divisions Explained</b><div style="font-size:12px;color:var(--mt);margin-top:4px">Open, Pro, Doubles, Relay.</div><span style="font-family:var(--m);font-size:10px;color:var(--neon);margin-top:8px;display:block">hyrox.com/divisions</span></a><a href="https://hyrox.com/gym-finder/" target="_blank" class="lc"><b>HYROX Gym Finder</b><div style="font-size:12px;color:var(--mt);margin-top:4px">Affiliated gyms with official equipment.</div><span style="font-family:var(--m);font-size:10px;color:var(--neon);margin-top:8px;display:block">hyrox.com/gym-finder</span></a><a href="https://hyrox.com/best-hyrox-preparation/" target="_blank" class="lc"><b>Best HYROX Preparation</b><div style="font-size:12px;color:var(--mt);margin-top:4px">Official training and pacing tips.</div><span style="font-family:var(--m);font-size:10px;color:var(--neon);margin-top:8px;display:block">hyrox.com/best-hyrox-preparation</span></a><a href="https://maintain.hyrox.com/rulebooks/HYROX_RulebookSingles_EN.pdf" target="_blank" class="lc"><b>Singles Rulebook 25/26 (PDF)</b><div style="font-size:12px;color:var(--mt);margin-top:4px">Movement standards, penalties, procedures.</div><span style="font-family:var(--m);font-size:10px;color:var(--neon);margin-top:8px;display:block">PDF · hyrox.com</span></a><a href="https://maintain.hyrox.com/rulebooks/HYROX_RulebookDoubles_EN.pdf" target="_blank" class="lc"><b>Doubles Rulebook 25/26 (PDF)</b><div style="font-size:12px;color:var(--mt);margin-top:4px">Doubles format and partner rules.</div><span style="font-family:var(--m);font-size:10px;color:var(--neon);margin-top:8px;display:block">PDF · hyrox.com</span></a></div></div>
+</main>
+<footer class="ft"><p>Created by <a href="https://www.linkedin.com/in/steve-valdiserri/" target="_blank">Steve Valdiserri</a> · HYROX Competitor · April 2026</p><p style="margin-top:6px">Data from <a href="https://hyrox.com" target="_blank">hyrox.com</a> and official rulebooks. Not affiliated with HYROX GmbH.</p></footer>
+
+<script>
+const S=[{n:1,nm:'SkiErg',ic:'⛷️',d:'1,000m / 3,281 ft',ds:'Full-body pull on the SkiErg. Arms, shoulders, core, lats. Damper preset to 6 (adjustable). Set a sustainable pace — going too hard here haunts you for 7 more stations.',ms:['Arms','Shoulders','Core','Lats']},{n:2,nm:'Sled Push',ic:'🛷',d:'50m / 164 ft (4×12.5m / 41 ft)',ds:'Push weighted sled down and back 12.5m (41 ft), twice. Leg drive and full-body power. Grippy shoes essential. Pace yourself or you\'ll struggle to run after.',ms:['Quads','Glutes','Core','Calves']},{n:3,nm:'Sled Pull',ic:'🪢',d:'50m / 164 ft (4×12.5m / 41 ft)',ds:'Pull weighted sled toward you hand-over-hand with rope. Same format as push. Lighter weight but grip fatigue is real.',ms:['Back','Biceps','Grip','Core']},{n:4,nm:'Burpee Broad Jump',ic:'💥',d:'80m / 262 ft',ds:'Chest-to-floor burpee then broad jump forward, both feet landing together. Repeat 80m. Bodyweight only. Most mentally grinding station.',ms:['Full Body','Chest','Legs','Core']},{n:5,nm:'Rowing',ic:'🚣',d:'1,000m / 3,281 ft',ds:'1,000m row. Drive with legs, consistent stroke rate. Monitor reset by referee. Pacing matters more than power.',ms:['Legs','Back','Arms','Core']},{n:6,nm:'Farmers Carry',ic:'🏋️',d:'200m / 656 ft',ds:'Two heavy kettlebells, 200m (656 ft). Grip endurance and core stability. Walk tall, shoulders back. Must return kettlebells correctly.',ms:['Grip','Core','Traps','Forearms']},{n:7,nm:'Sandbag Lunges',ic:'🎒',d:'100m / 328 ft',ds:'Walking lunges with sandbag on shoulders. Knee must touch ground. Stand tall between reps. Sandbag can\'t leave shoulders (15-sec penalty).',ms:['Quads','Glutes','Hamstrings','Core']},{n:8,nm:'Wall Balls',ic:'🎯',d:'75–100 reps',ds:'Squat with med ball, throw to wall target. 100 reps (men) / 75 (women). Hip crease below parallel. Final station — finish line is right after.',ms:['Quads','Shoulders','Core','Cardio']}];
+
+// Race flow — timeline style
+let rh='';S.forEach((s,i)=>{
+rh+=`<div class="run-connector"><div class="run-bar"><span class="run-num">${i+1}</span> RUN ${i+1} — 1 km / 0.62 mi</div></div>`;
+rh+=`<div class="race-pair"><div class="run-cell"><div class="run-dot">${s.n}</div><div class="run-label">STN<br>${s.n}</div></div><div class="stn-cell"><div class="stn-card"><div class="stn-head"><div class="stn-icon">${s.ic}</div><div><div class="stn-title">${s.nm}</div><div class="stn-spec">${s.d}</div></div></div><div class="stn-desc">${s.ds}</div><div class="stn-muscles">${s.ms.map(m=>`<span>${m}</span>`).join('')}</div><a href="https://hyrox.com/the-fitness-race/" target="_blank" style="display:inline-block;margin-top:10px;font-size:11px;color:var(--neon);text-decoration:none;font-family:var(--m)">View on hyrox.com →</a></div></div></div>`;});
+rh+=`<div class="finish-line">🏁 FINISH LINE</div>`;
+document.getElementById('rf').innerHTML=rh;
+
+// Weight table
+function kl(k){return k+'kg / '+Math.round(k*2.205)+'lbs';}
+const DV=[{l:'Women Open',sp:102,spl:78,fc:16,lu:10,wb:4,wbt:'9ft / 2.7m',wr:75},{l:'Men Open',sp:152,spl:103,fc:24,lu:20,wb:6,wbt:'10ft / 3.0m',wr:100},{l:'Women Pro',sp:152,spl:103,fc:24,lu:20,wb:6,wbt:'10ft / 3.0m',wr:100},{l:'Men Pro',sp:202,spl:153,fc:32,lu:30,wb:9,wbt:'10ft / 3.0m',wr:100}];
+const R=[{s:'Run (×8)',d:'1km / 0.62mi ea',f:()=>'Same'},{s:'1. SkiErg',d:'1,000m / 3,281ft',f:()=>'BW'},{s:'2. Sled Push',d:'50m / 164ft',f:d=>kl(d.sp)},{s:'3. Sled Pull',d:'50m / 164ft',f:d=>kl(d.spl)},{s:'4. Burpee Broad Jump',d:'80m / 262ft',f:()=>'BW'},{s:'5. Rowing',d:'1,000m / 3,281ft',f:()=>'BW'},{s:'6. Farmers Carry',d:'200m / 656ft',f:d=>'2×'+kl(d.fc)},{s:'7. Sandbag Lunges',d:'100m / 328ft',f:d=>kl(d.lu)},{s:'8. Wall Balls',d:'varies',f:d=>kl(d.wb)+' · '+d.wr+' reps · '+d.wbt}];
+document.getElementById('wtbl').innerHTML=`<thead><tr><th style="text-align:left;min-width:140px">Station</th><th style="text-align:left;min-width:100px">Distance</th>${DV.map(d=>`<th style="min-width:115px">${d.l}</th>`).join('')}</tr></thead><tbody>${R.map(r=>`<tr><td style="font-weight:600">${r.s}</td><td style="font-size:11px;color:var(--mt)">${r.d}</td>${DV.map(d=>`<td class="hl">${r.f(d)}</td>`).join('')}</tr>`).join('')}</tbody>`;
+
+// Rules
+document.getElementById('rls').innerHTML=[{t:'Race Course Layout',x:'Races are indoors in exhibition halls. Running track loops outside the hall. Stations inside. After each 1km run: exit through "IN" arch → RoxZone → complete station → exit "OUT" arch → next run. Laps per 1km vary by venue (2×500m or 4×250m).'},{t:'The RoxZone',x:'Central area inside the track with all 8 stations and spectator viewing. Water available. Place your own gels/drinks on a table near the OUT arch. All transition time counts toward your total. Wrong arch = 1-minute penalty.'},{t:'Timing & Scoring',x:'Clock starts with your wave, stops at finish after Wall Balls. Timing chip records every split: each run, station entry/exit, finish. Detailed splits available after via hyrox.com/results.'},{t:'Race Day',x:'Arrive 1.5–2 hrs early. Registration: timing chip, bib, colored wristband (division/wave). Bring photo ID + confirmation. Changing rooms and bag drop available. Warm-up area open before wave. Waves staggered by division.'},{t:'Movement Standards & Penalties',x:'Judges at each station. SkiErg/Row: feet on platform, raise arm when done. Sleds: must cross line each lap. Burpees: chest to floor, land both feet. Farmers: return kettlebells correctly. Lunges: knee to ground, stand tall, sandbag stays on shoulders (15-sec penalty). Wall Balls: hip crease below parallel, ball hits target. One warning then 5–10m distance penalties.'},{t:'Divisions',x:'Open: Standard weights, all levels. Pro: Heavier weights, competitive. Men Open = Women Pro weights. Doubles: Run together, split stations. Relay: 4-person, 2 runs + 2 stations each. Elite 15: Top athletes invited to Worlds.'},{t:'What to Bring',x:'Photo ID + confirmation. Grippy shoes. Own nutrition if desired. Weight vests allowed. No outside beverages except on your person. No outside assistance.'}].map(r=>`<div class="rl"><div class="rt">${r.t}</div><div class="rx">${r.x}</div></div>`).join('')+`<div style="margin-top:16px"><a href="https://maintain.hyrox.com/rulebooks/HYROX_RulebookSingles_EN.pdf" target="_blank" style="color:var(--neon);font-family:var(--m);font-size:12px">📄 Singles Rulebook (PDF)</a> · <a href="https://maintain.hyrox.com/rulebooks/HYROX_RulebookDoubles_EN.pdf" target="_blank" style="color:var(--neon);font-family:var(--m);font-size:12px">📄 Doubles Rulebook (PDF)</a></div>`;
+
+// Sim tracker — color coded runs vs stations
+const items=[];
+let simHtml='';
+for(let i=1;i<=8;i++){
+  items.push({id:'r'+i,l:'Run '+i,t:'run'});
+  items.push({id:'s'+i,l:S[i-1].nm,t:'stn'});
+}
+items.push({id:'rz',l:'Avg RoxZone (×8 auto)',t:'rz'});
+// Group into pairs (run + station)
+for(let i=0;i<16;i+=2){
+  const run=items[i],stn=items[i+1];
+  simHtml+=`<div class="sim-pair">
+    <div class="sib sib-run"><div class="sil">🏃 ${run.l} (1km / 0.62mi)</div><div class="sir"><input type="number" class="si" id="${run.id}m" min="0" max="59" placeholder="00"><span style="font-size:10px;color:var(--mt)">m</span><input type="number" class="si" id="${run.id}s" min="0" max="59" placeholder="00"><span style="font-size:10px;color:var(--mt)">s</span></div></div>
+    <div class="sib sib-stn"><div class="sil">${S[i/2].ic} Stn ${i/2+1}: ${stn.l}</div><div class="sir"><input type="number" class="si" id="${stn.id}m" min="0" max="59" placeholder="00"><span style="font-size:10px;color:var(--mt)">m</span><input type="number" class="si" id="${stn.id}s" min="0" max="59" placeholder="00"><span style="font-size:10px;color:var(--mt)">s</span></div></div>
+  </div>`;
+}
+const rz=items[16];
+simHtml+=`<div style="max-width:50%"><div class="sib sib-rz"><div class="sil">⏱️ ${rz.l}</div><div class="sir"><input type="number" class="si" id="${rz.id}m" min="0" max="59" placeholder="00"><span style="font-size:10px;color:var(--mt)">m</span><input type="number" class="si" id="${rz.id}s" min="0" max="59" placeholder="00"><span style="font-size:10px;color:var(--mt)">s</span></div></div></div>`;
+document.getElementById('sf').innerHTML=simHtml;
+
+function doSim(){let t=0;items.forEach(it=>{const m=parseInt(document.getElementById(it.id+'m').value)||0,s=parseInt(document.getElementById(it.id+'s').value)||0;let sc=m*60+s;if(it.id==='rz')sc*=8;t+=sc;});const h=Math.floor(t/3600),m=Math.floor((t%3600)/60),s=t%60,ts=(h>0?h+':':'')+String(m).padStart(h?2:1,'0')+':'+String(s).padStart(2,'0'),mn=t/60;let b='Beginner',c='var(--rs)';if(mn<65){b='Elite';c='var(--neon)';}else if(mn<75){b='Advanced';c='var(--cy)';}else if(mn<90){b='Strong';c='var(--vi)';}else if(mn<105){b='Average';c='var(--or)';}
+// Calc run vs station totals
+let runT=0,stnT=0;for(let i=0;i<16;i++){const it=items[i],m2=parseInt(document.getElementById(it.id+'m').value)||0,s2=parseInt(document.getElementById(it.id+'s').value)||0;if(it.t==='run')runT+=m2*60+s2;else stnT+=m2*60+s2;}
+const rzT=((parseInt(document.getElementById('rzm').value)||0)*60+(parseInt(document.getElementById('rzs').value)||0))*8;
+const fmtT=s2=>{const mm=Math.floor(s2/60),ss=s2%60;return mm+':'+String(ss).padStart(2,'0');};
+const el=document.getElementById('sres');el.style.display='block';
+el.innerHTML=`<div style="font-family:var(--m);font-size:48px;font-weight:700;color:${c}">${ts}</div><div style="font-size:14px;color:var(--mt);margin-top:4px">Projected Total · <strong style="color:${c}">${b}</strong></div>
+<div style="display:flex;justify-content:center;gap:24px;margin-top:16px;font-size:12px"><div style="padding:8px 16px;background:var(--run);border:1px solid var(--run-bd);border-radius:8px"><span style="color:var(--neon);font-family:var(--m);font-weight:700">${fmtT(runT)}</span><div style="color:var(--mt);font-size:10px;margin-top:2px">Total Running</div></div><div style="padding:8px 16px;background:rgba(255,107,53,.08);border:1px solid rgba(255,107,53,.2);border-radius:8px"><span style="color:var(--or);font-family:var(--m);font-weight:700">${fmtT(stnT)}</span><div style="color:var(--mt);font-size:10px;margin-top:2px">Total Stations</div></div><div style="padding:8px 16px;background:rgba(180,77,255,.08);border:1px solid rgba(180,77,255,.2);border-radius:8px"><span style="color:var(--vi);font-family:var(--m);font-weight:700">${fmtT(rzT)}</span><div style="color:var(--mt);font-size:10px;margin-top:2px">RoxZone (×8)</div></div></div>`;
+el.scrollIntoView({behavior:'smooth'});}
+
+// Benchmarks with prominent marker
+const BM={om:{l:'Men Open',b:[{l:'Elite',x:65,c:'#c8ff00'},{l:'Adv',x:75,c:'#00d4ff'},{l:'Strong',x:85,c:'#b44dff'},{l:'Avg',x:100,c:'#ff6b35'},{l:'Beginner',x:140,c:'#ff4d6a'}]},ow:{l:'Women Open',b:[{l:'Elite',x:75,c:'#c8ff00'},{l:'Adv',x:85,c:'#00d4ff'},{l:'Strong',x:100,c:'#b44dff'},{l:'Avg',x:115,c:'#ff6b35'},{l:'Beginner',x:150,c:'#ff4d6a'}]},pm:{l:'Men Pro',b:[{l:'Elite',x:60,c:'#c8ff00'},{l:'Adv',x:70,c:'#00d4ff'},{l:'Strong',x:80,c:'#b44dff'},{l:'Avg',x:95,c:'#ff6b35'},{l:'Beginner',x:130,c:'#ff4d6a'}]},pw:{l:'Women Pro',b:[{l:'Elite',x:68,c:'#c8ff00'},{l:'Adv',x:78,c:'#00d4ff'},{l:'Strong',x:90,c:'#b44dff'},{l:'Avg',x:105,c:'#ff6b35'},{l:'Beginner',x:140,c:'#ff4d6a'}]}};
+function drawB(ad,am){document.getElementById('bbars').innerHTML=Object.entries(BM).map(([k,d])=>{const mx=d.b[d.b.length-1].x,act=k===ad;let mk='';if(act&&am!==null){const p=Math.min(Math.max(am/mx*100,3),97);mk=`<div class="bm-wrap" style="left:calc(${p}% - 8px)"><div class="bm-arrow"></div><div class="bm-line"></div><div class="bm-label">▲ YOU ARE HERE<br>${Math.floor(am)}m ${Math.round((am%1)*60)}s</div></div>`;}let pv=0;return`<div style="margin-bottom:${act?'100':'14'}px;${act?'':'opacity:.35'}"><div style="font-size:12px;font-weight:600;margin-bottom:3px">${d.l}${act?' ●':''}</div><div class="bb">${d.b.map(b=>{const w=b.x-pv;pv=b.x;return`<div class="bs" style="flex:${w};background:${b.c};color:#000">${b.l} &lt;${b.x}m</div>`;}).join('')}${mk}</div></div>`;}).join('');}drawB(null,null);
+
+function doBench(){const h=parseInt(document.getElementById('bh').value)||0,m=parseInt(document.getElementById('bmn').value)||0,s=parseInt(document.getElementById('bsc').value)||0,tot=h*60+m+s/60,dv=document.getElementById('bd').value,d=BM[dv];let band=d.b[d.b.length-1];for(const b of d.b){if(tot<=b.x){band=b;break;}}drawB(dv,tot);const el=document.getElementById('bres');el.style.display='block';el.innerHTML=`<div style="font-family:var(--m);font-size:36px;font-weight:700;color:${band.c}">${band.l==='Adv'?'Advanced':band.l}</div><div style="font-size:14px;color:var(--mt);margin-top:4px">${d.l} · ${h?h+'h ':''}${m}m ${s}s</div><div style="margin-top:12px;font-size:13px;color:var(--mt);max-width:500px;margin:12px auto 0">${band.l==='Elite'?'Top tier globally. World Championship qualification territory.':band.l==='Adv'?'Strong competitor. Podium potential at local events.':band.l==='Strong'?'Above average. Optimize pacing and station weaknesses for biggest gains.':band.l==='Avg'?'Middle of the pack. Focus on weakest stations for biggest time drops.':'Finishing is the achievement. Every race from here is a PR opportunity.'}</div>`;el.scrollIntoView({behavior:'smooth'});}
+
+document.querySelectorAll('.nb').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.nb').forEach(x=>x.classList.remove('active'));b.classList.add('active');document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));document.getElementById('tab-'+b.dataset.tab).classList.add('active');}));
+</script>
+</body>
+</html>
